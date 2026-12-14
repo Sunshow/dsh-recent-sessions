@@ -1044,9 +1044,12 @@ window.__ModuleLoader__.load({
 
     const CSS = [
       /* entry row ------------------------------------------------------- */
+      // DSH 0.3 lays footer actions out in one horizontal flex row. The entry
+      // takes the remaining width there (flex), while other plugin actions such
+      // as Free chat stay compact icons; alone it fills the whole row.
       '.rs-entry {',
       '  position: relative; display: flex; align-items: center; gap: var(--dsh-sidebar-label-gap, 6px);',
-      '  width: 100%; height: 42px; margin: 0; padding: 0 calc(var(--dsh-sidebar-row-padding, 12px) - var(--dsh-sidebar-paint-inset, 3px));',
+      '  flex: 1 1 0; width: auto; min-width: 32px; height: 42px; margin: 0; padding: 0 calc(var(--dsh-sidebar-row-padding, 12px) - var(--dsh-sidebar-paint-inset, 3px));',
       '  box-sizing: border-box; border: none; border-inline: var(--dsh-sidebar-paint-inset, 3px) solid transparent;',
       '  border-radius: var(--dsw-radius-md, 12px); background: transparent; background-clip: padding-box;',
       '  color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 14px; line-height: 22px;',
@@ -1788,6 +1791,9 @@ window.__ModuleLoader__.load({
         if (signals.done) signalLabels.push(t('entry.signal.done'));
         const signalText = signalLabels.join(' · ');
         const baseTitle = state.open ? t('entry.close') : t('entry.open');
+        const countText = view.shown > 0 ? t('head.count', { count: view.shown }) : '';
+        const detailText = [countText, signalText].filter(part => part !== '').join(' · ');
+        const title = detailText === '' ? baseTitle : baseTitle + ' · ' + detailText;
         return h(
           'button',
           {
@@ -1797,7 +1803,7 @@ window.__ModuleLoader__.load({
             'aria-expanded': state.open ? 'true' : 'false',
             'aria-controls': PANEL_ID,
             'aria-haspopup': 'dialog',
-            title: signalText === '' ? baseTitle : baseTitle + ' · ' + signalText,
+            title,
             onClick: togglePanel,
           },
           h('span', { className: 'rs-entry__icon', 'aria-hidden': 'true' }, icon('clock', 16)),

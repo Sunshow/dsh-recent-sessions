@@ -9,7 +9,7 @@
 
 </div>
 
-> **English** — A sidebar plugin for DeepSeek Harness. One extra row above Settings opens a sheet over the workspace list: the latest sessions by last activity, click a row to switch, collapse the sheet and scroll the sidebar to that session's workspace. A search field at the top filters by session title, workspace name or path, session ID and state; opening the sheet focuses it, and Escape clears it. **Subagent sessions are the point**: fold them into their main session (the main row ranks by the newest activity anywhere in its subtree and expands in place), hide them, or list them on their own row — chosen behind the sheet's **settings icon**, which folds the switches away until asked for and saves the choice back to the profile. A second switch there limits the list to the last 1 / 7 / 30 days. A third one puts a **live bar** at the bottom of the window: the sessions that are in progress — running, or waiting on you — always on screen, never covering the columns, and clickable. The entry row also carries the list's status dots — yellow for a session waiting on you, green for a finished session not opened yet — and shows both at once, without counts. The sheet spans the sidebar column and paints an opaque surface.
+> **English** — A sidebar plugin for DeepSeek Harness. A footer action opens a sheet over the workspace list: the latest sessions by last activity, click a row to switch, collapse the sheet and scroll the sidebar to that session's workspace. It fills the sidebar-footer row as a flexible entry, taking the remaining width beside compact icon actions from other plugins. A search field at the top filters by session title, workspace name or path, session ID and state; opening the sheet focuses it, and Escape clears it. **Subagent sessions are the point**: fold them into their main session (the main row ranks by the newest activity anywhere in its subtree and expands in place), hide them, or list them on their own row — chosen behind the sheet's **settings icon**, which folds the switches away until asked for and saves the choice back to the profile. A second switch there limits the list to the last 1 / 7 / 30 days. A third one puts a **live bar** at the bottom of the window: the sessions that are in progress — running, or waiting on you — always on screen, never covering the columns, and clickable. The entry also carries the list's status dots — yellow for a session waiting on you, green for a finished session not opened yet — and shows both at once, without counts. The sheet spans the sidebar column and paints an opaque surface.
 
 ## English quick start
 
@@ -19,12 +19,12 @@ Install from the Harness **Plugins** page → **Add plugin**:
 github:Sunshow/dsh-recent-sessions
 
 # or pin a version
-github:Sunshow/dsh-recent-sessions#v0.6.1
+github:Sunshow/dsh-recent-sessions#v0.6.2
 ```
 
 Then open the switch for `dsh-recent-sessions` in the installed list. The repository ships the plugin files as-is; nothing needs building.
 
-Find the entry row above **Settings** in the sidebar: `最近会话 · Recent sessions  <count>`. Click it, pick a session; the sheet closes and the sidebar scrolls to that session's workspace row (expanding the group first when it is collapsed).
+Find the recent-sessions action in the sidebar footer: a flexible `最近会话 · Recent sessions  <count>` row that fills the remaining width of the footer row (other plugins' actions, such as Free chat, stay compact icons beside it). Click it, pick a session; the sheet closes and the sidebar scrolls to that session's workspace row (expanding the group first when it is collapsed).
 
 The sheet opens as a plain picker: the three switches (subagents, range, live bar) are folded behind the **settings icon** in its title bar and cost the list no height until you click it. While a non-default filter is saved the icon is tinted and carries a small dot, so a shorter list still explains itself; `Esc` folds the settings away before it closes the sheet.
 
@@ -44,7 +44,7 @@ Opening the sheet puts the cursor in its search field, so you can start typing r
 
 ## Entry status dots
 
-The entry row summarizes the top-level rows the sheet lists when it opens, so the sidebar tells you that something needs a look without opening the sheet:
+The entry action summarizes the top-level rows the sheet lists when it opens, so the sidebar tells you that something needs a look without opening the sheet:
 
 | Dot | Meaning | Cleared when |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ The third switch behind the sheet's settings icon (`进行中栏` / **Live bar**
 - **Right-click for actions**: right-clicking a chip — or a row in the count's list — opens the same Session menu as the sheet's `⋯`: pin, rename, fork, archive, copy Session ID. The menu lands at the pointer (a keyboard context-menu key uses the chip's own box), so a running session can be pinned without leaving the strip. Hovering a chip says so in its tooltip.
 - **Turning it on and off**: the settings switch (`关闭` / `常驻`) is the saved preference — it writes `localStorage` (`dsh.recent-sessions.activity-bar.v1`) and the profile's config through `POST /api/dsh-recent-sessions/config`, so `activityBar: true` makes the bar the default on every window. The `✕` at the right end of the bar only dismisses it on this device: one click cannot outrank a configured default forever.
 
-`shell.bottom` is a `single`, full-width seat, claimed only while the bar is on: two plugins asking for it cannot both be shown, and a host without that seat simply hides the bar while the entry row and the sheet keep working. One occupant owns the whole row — which is exactly why the longer list floats above the strip instead of growing the seat.
+`shell.bottom` is a `single`, full-width seat, claimed only while the bar is on: two plugins asking for it cannot both be shown, and a host without that seat simply hides the bar while the entry action and the sheet keep working. One occupant owns the whole row — which is exactly why the longer list floats above the strip instead of growing the seat.
 
 Subagent handling (the first switch behind the sheet's settings icon, saved through `POST /api/dsh-recent-sessions/config` into the profile's `cordis.patch.yml`):
 
@@ -87,7 +87,7 @@ Subagent handling (the first switch behind the sheet's settings icon, saved thro
 | **hide** | no subagent rows at all | each main session's own activity |
 | **separate** | one row per subagent session, marked `子代理` | each row's own activity |
 
-Limitations: archived sessions are not listed (they stay in the sidebar's archive); search filters the same loaded snapshot in the browser and never reads session content; locating the sidebar row relies on the host's `data-row-key` markers, so it degrades to "opens the session only" if the host changes them; the live bar needs the host's `shell.bottom` seat and disappears if another plugin claims it; verified on macOS Desktop with DSH 0.2.2.
+Limitations: archived sessions are not listed (they stay in the sidebar's archive); search filters the same loaded snapshot in the browser and never reads session content; locating the sidebar row relies on the host's `data-row-key` markers, so it degrades to "opens the session only" if the host changes them; the live bar needs the host's `shell.bottom` seat and disappears if another plugin claims it; adapted for the shared sidebar footer of DSH 0.3.0-rc.2 (verified in the Web client; Desktop uses the same client slots).
 
 ---
 
@@ -95,16 +95,16 @@ Limitations: archived sessions are not listed (they stay in the sidebar's archiv
 
 **侧栏多一行「最近会话」，随时回到刚才的会话；打开就能搜，子代理会话按你的偏好折叠、隐藏或单独列出；需要盯着跑的时候，底部还有一条常驻的「进行中」栏。**
 
-DeepSeek Harness（DSH）侧栏插件。工作区列表下方、设置上方多一行「最近会话」，
+DeepSeek Harness（DSH）侧栏插件。侧栏底部多一个占满剩余宽度的「最近会话」入口（同排的其他插件图标保持紧凑），
 点开是一张浮在工作区列表上方的面板：按最后活动时间列出最近的会话，点一行直接切过去。
 面板顶部的搜索框按会话标题、工作区名称 / 路径、Session ID 和状态过滤；点开浮层时它自动取得焦点，`Esc` 清空并脱离焦点。
 「子代理」「范围」「进行中栏」三排开关收在标题栏右侧的设置图标（滑块）里，默认收起，把高度留给列表。
-入口行还会带上状态点：有待确认的会话亮黄点、已完成未打开的会话亮绿点，两种可以同时出现。
+入口还会带上状态点：有待确认的会话亮黄点、已完成未打开的会话亮绿点，两种可以同时出现。
 在设置图标里打开「进行中栏」，窗口底部会多一条常驻的会话栏，只列正在跑和等你确认的会话，点一下切过去。
 
 ## 功能
 
-- **一行入口**：`最近会话 12`，和「设置」同一款式与高度；数字是**列表里实际列出**的条数。侧栏收成细轨道时整行隐藏，不留圆点。
+- **入口占满剩余宽度**：`最近会话 12` 和「设置」同一款式与高度，作为 flex 入口吃掉底栏剩下的宽度；同排有别的插件动作（例如「自由会话」）时它们保持紧凑图标，不再把入口挤没，条数和状态点照常显示。数字是**列表里实际列出**的条数。侧栏收成细轨道时整行隐藏，不留圆点。
 - **入口带状态点**：面板打开时列出的顶层行中，只要有一个在等待确认（批准 / 计划确认 / 回答），入口行就亮黄点；只要有一个跑完还没打开，就亮绿点。两种同时存在时并排显示，不显示数量；悬停整行会看到当前语言下的说明，读屏也会把它算进入口行的名称。统计范围就是面板的默认列表——受「子代理」「范围」和「条数上限」影响，搜索和展开不改变它，所以亮起的点一定能对应到一个顶层行；折叠在子代理行里的会话不单独亮（子代理跑完通常要打开它才会消掉绿点，并进父行会让入口一直亮着），选择「单独」时它们各自成行、状态照常显示，选择「隐藏」则不列子代理。
 - **直接搜**：浮层打开时搜索框自动取得焦点，打字即过滤；可以搜会话标题、工作区名称 / 路径、Session ID 和状态。焦点不在搜索框时按任意字符也会回到搜索框继续输入（空格仍用于激活当前聚焦的行或开关）。
 - **设置收起**：`子代理`、`范围`、`进行中栏` 三排开关默认折叠在标题栏右侧的设置图标（滑块）里，点一下才展开，面板打开时列表一直占满高度；有非默认筛选生效时设置图标上带一个小圆点，收起状态也能看出列表为什么短了。`Esc` 先收起设置，再按一次才收起面板。
@@ -215,7 +215,7 @@ DeepSeek Harness（DSH）侧栏插件。工作区列表下方、设置上方多�
 github:Sunshow/dsh-recent-sessions
 
 # 或固定版本
-github:Sunshow/dsh-recent-sessions#v0.6.1
+github:Sunshow/dsh-recent-sessions#v0.6.2
 ```
 
 安装后在已安装列表里打开 `dsh-recent-sessions` 的开关。仓库里提交的就是可直接运行的插件文件，
@@ -224,7 +224,7 @@ github:Sunshow/dsh-recent-sessions#v0.6.1
 
 ## 兼容范围
 
-在 **macOS Desktop**（DSH 0.2.2）上验证。插件只挂三个官方扩展点：
+适配 DSH 0.3.0-rc.2 的共享底栏（已在 Web 客户端验证；Desktop 使用同一套客户端槽位），也保留旧版直接子元素结构的兼容。插件只挂三个官方扩展点：
 
 - `sidebar.footer.action`（入口行）
 - `shell.overlay`（浮层，框架级悬浮层，本身可穿透点击）
